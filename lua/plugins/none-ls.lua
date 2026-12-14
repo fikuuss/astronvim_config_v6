@@ -1,11 +1,15 @@
-if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
+-- if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
 
 -- Customize None-ls sources
 
 ---@type LazySpec
 return {
   "nvimtools/none-ls.nvim",
+  dependencies = {
+    "nvimtools/none-ls-extras.nvim",
+  },
   opts = function(_, opts)
+    opts.debug = true
     -- opts variable is the default configuration table for the setup function call
     -- local null_ls = require "null-ls"
 
@@ -16,6 +20,16 @@ return {
     -- Only insert new sources, do not replace the existing ones
     -- (If you wish to replace, use `opts.sources = {}` instead of the `list_insert_unique` function)
     opts.sources = require("astrocore").list_insert_unique(opts.sources, {
+      require("none-ls.code_actions.eslint_d").with {
+        cwd = function() require("null-ls.utils").root_pattern(".null-ls-root", "Makefile", ".git") end,
+      },
+      require "none-ls.formatting.eslint_d",
+      -- require("none-ls.formatting.eslint_d").with {
+      --   cwd = function() require("null-ls.utils").root_pattern(".null-ls-root", "Makefile", ".git") end,
+      -- },
+      require("none-ls.diagnostics.eslint_d").with {
+        cwd = function() require("null-ls.utils").root_pattern(".null-ls-root", "Makefile", ".git") end,
+      },
       -- Set a formatter
       -- null_ls.builtins.formatting.stylua,
       -- null_ls.builtins.formatting.prettier,
